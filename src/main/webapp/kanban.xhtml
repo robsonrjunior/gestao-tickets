@@ -1,0 +1,138 @@
+<ui:composition
+    template="/WEB-INF/templates/layout.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:p="primefaces"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="content">
+        <script>
+            function kanbanDrop(event, ui) {
+                document.getElementById('kanbanForm:draggedTicketId').value =
+                    ui.draggable.find('[data-ticket-id]').first().attr('data-ticket-id');
+            }
+        </script>
+
+        <h:form id="kanbanForm">
+            <h:inputHidden id="draggedTicketId" />
+            <p:growl id="messages" showDetail="true" />
+
+            <div class="flex align-items-center justify-content-between mb-3">
+                <h2 class="m-0">Kanban</h2>
+            </div>
+
+            <div class="flex flex-wrap align-items-end gap-3 mb-4">
+                <div class="flex flex-column gap-1">
+                    <label class="text-sm font-medium">Data inicio</label>
+                    <p:datePicker id="startDate" value="#{kanbanController.startDate}"
+                        pattern="dd/MM/yyyy" styleClass="w-10rem" />
+                </div>
+                <div class="flex flex-column gap-1">
+                    <label class="text-sm font-medium">Data fim</label>
+                    <p:datePicker id="endDate" value="#{kanbanController.endDate}"
+                        pattern="dd/MM/yyyy" styleClass="w-10rem" />
+                </div>
+                <div class="flex gap-2">
+                    <p:commandButton value="Filtrar" icon="pi pi-filter"
+                        action="#{kanbanController.filter}" update="@form" />
+                    <p:commandButton value="Hoje -30 dias" icon="pi pi-calendar"
+                        action="#{kanbanController.init}" update="@form"
+                        process="@this" styleClass="p-button-outlined" />
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="col-12 md:col-4">
+                    <div class="surface-card p-3 border-round-lg">
+                        <div class="flex align-items-center gap-2 mb-3">
+                            <i class="pi pi-circle-fill text-primary" style="font-size: 0.8rem" />
+                            <h3 class="m-0 text-lg font-semibold">Aberto</h3>
+                            <p:badge value="#{kanbanController.openTickets.size()}" severity="info" />
+                        </div>
+                        <p:outputPanel id="openDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
+                            <ui:repeat var="ticket" value="#{kanbanController.openTickets}">
+                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
+                                    <p:draggable scope="ticket" helper="clone" />
+                                    <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
+                                        <span class="font-semibold text-sm">#{ticket.title}</span>
+                                        <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
+                                            value="#{enumLabelBean.priorityLabel(ticket.priority)}" />
+                                    </div>
+                                    <div class="flex align-items-center gap-1 text-xs text-color-secondary">
+                                        <i class="pi pi-user" />
+                                        <span>#{ticket.assignee != null ? ticket.assignee.displayName : 'Não atribuído'}</span>
+                                    </div>
+                                </p:outputPanel>
+                            </ui:repeat>
+                            <p:droppable id="OPEN" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                            </p:droppable>
+                        </p:outputPanel>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <div class="surface-card p-3 border-round-lg">
+                        <div class="flex align-items-center gap-2 mb-3">
+                            <i class="pi pi-circle-fill text-warning" style="font-size: 0.8rem" />
+                            <h3 class="m-0 text-lg font-semibold">Em Andamento</h3>
+                            <p:badge value="#{kanbanController.inProgressTickets.size()}" severity="warning" />
+                        </div>
+                        <p:outputPanel id="inProgressDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
+                            <ui:repeat var="ticket" value="#{kanbanController.inProgressTickets}">
+                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
+                                    <p:draggable scope="ticket" helper="clone" />
+                                    <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
+                                        <span class="font-semibold text-sm">#{ticket.title}</span>
+                                        <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
+                                            value="#{enumLabelBean.priorityLabel(ticket.priority)}" />
+                                    </div>
+                                    <div class="flex align-items-center gap-1 text-xs text-color-secondary">
+                                        <i class="pi pi-user" />
+                                        <span>#{ticket.assignee != null ? ticket.assignee.displayName : 'Não atribuído'}</span>
+                                    </div>
+                                </p:outputPanel>
+                            </ui:repeat>
+                            <p:droppable id="IN_PROGRESS" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                            </p:droppable>
+                        </p:outputPanel>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <div class="surface-card p-3 border-round-lg">
+                        <div class="flex align-items-center gap-2 mb-3">
+                            <i class="pi pi-circle-fill text-success" style="font-size: 0.8rem" />
+                            <h3 class="m-0 text-lg font-semibold">Concluido</h3>
+                            <p:badge value="#{kanbanController.closedTickets.size()}" severity="success" />
+                        </div>
+                        <p:outputPanel id="closedDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
+                            <ui:repeat var="ticket" value="#{kanbanController.closedTickets}">
+                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
+                                    <p:draggable scope="ticket" helper="clone" />
+                                    <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
+                                        <span class="font-semibold text-sm">#{ticket.title}</span>
+                                        <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
+                                            value="#{enumLabelBean.priorityLabel(ticket.priority)}" />
+                                    </div>
+                                    <div class="flex align-items-center gap-1 text-xs text-color-secondary">
+                                        <i class="pi pi-user" />
+                                        <span>#{ticket.assignee != null ? ticket.assignee.displayName : 'Não atribuído'}</span>
+                                    </div>
+                                </p:outputPanel>
+                            </ui:repeat>
+                            <p:droppable id="CLOSED" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                            </p:droppable>
+                        </p:outputPanel>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

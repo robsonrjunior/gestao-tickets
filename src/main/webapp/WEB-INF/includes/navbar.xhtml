@@ -46,6 +46,12 @@
                 <p:menuitem value="Todos os Tickets" icon="pi pi-fw pi-ticket" outcome="ticket-list"
                     styleClass="#{viewId.startsWith('/ticket') ? 'active-menuitem' : ''}" />
             </p:submenu>
+            <p:submenu label="Kanban" icon="pi pi-fw pi-th-large"
+                rendered="#{currentUser.gestorOrAdmin}"
+                expanded="#{viewId.startsWith('/kanban')}">
+                <p:menuitem value="Kanban" icon="pi pi-fw pi-th-large" outcome="kanban"
+                    styleClass="#{viewId.startsWith('/kanban') ? 'active-menuitem' : ''}" />
+            </p:submenu>
             <p:submenu label="Gestao" icon="pi pi-fw pi-chart-bar"
                 rendered="#{currentUser.gestorOrAdmin}"
                 expanded="#{viewId.startsWith('/dashboard')}">

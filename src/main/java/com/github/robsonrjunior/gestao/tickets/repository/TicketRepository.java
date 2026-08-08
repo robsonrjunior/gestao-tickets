@@ -9,6 +9,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Selection;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,6 +79,16 @@ public class TicketRepository {
 
     public void delete(Ticket ticket) {
         em.remove(em.contains(ticket) ? ticket : em.merge(ticket));
+    }
+
+    public List<Ticket> findByDateRange(LocalDateTime from, LocalDateTime to) {
+        return em.createQuery(
+            "SELECT t FROM Ticket t WHERE t.createdAt BETWEEN :from AND :to ORDER BY t.createdAt DESC",
+            Ticket.class
+        )
+        .setParameter("from", from)
+        .setParameter("to", to)
+        .getResultList();
     }
 
     public Page<TicketListItem> findPage(
