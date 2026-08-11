@@ -21,19 +21,21 @@ public class KanbanPage extends AbstractPrimePage {
     }
 
     private By ticketInColumn(String columnId, String ticketId) {
-        return By.cssSelector(
-            "#" + columnId.replace(":", "\\:") + " [data-ticket-id='" + ticketId + "']"
-        );
+        return By.cssSelector("#" + columnId.replace(":", "\\:") + " [data-ticket-id='" + ticketId + "']");
     }
 
     public boolean hasCards(String columnId) {
-        return !getWebDriver().findElement(dropZoneSelector(columnId))
-            .findElements(By.cssSelector("[data-ticket-id]")).isEmpty();
+        return !getWebDriver()
+            .findElement(dropZoneSelector(columnId))
+            .findElements(By.cssSelector("[data-ticket-id]"))
+            .isEmpty();
     }
 
     public String firstTicketId(String columnId) {
-        return getWebDriver().findElement(dropZoneSelector(columnId))
-            .findElement(By.cssSelector("[data-ticket-id]")).getAttribute("data-ticket-id");
+        return getWebDriver()
+            .findElement(dropZoneSelector(columnId))
+            .findElement(By.cssSelector("[data-ticket-id]"))
+            .getDomAttribute("data-ticket-id");
     }
 
     public boolean containsTicketId(String columnId, String ticketId) {

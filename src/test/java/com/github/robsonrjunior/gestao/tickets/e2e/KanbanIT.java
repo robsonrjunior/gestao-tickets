@@ -8,7 +8,6 @@ import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.logging.LogType;
 import org.primefaces.selenium.PrimeSelenium;
 
 class KanbanIT extends AbstractE2eIT {
@@ -26,25 +25,30 @@ class KanbanIT extends AbstractE2eIT {
 
         assertTrue(kanban.hasCards(KanbanPage.OPEN), "OPEN column should have cards");
         String ticketId = kanban.firstTicketId(KanbanPage.OPEN);
-        assertFalse(kanban.containsTicketId(KanbanPage.IN_PROGRESS, ticketId),
-            "ticket should not already be in IN_PROGRESS");
+        assertFalse(
+            kanban.containsTicketId(KanbanPage.IN_PROGRESS, ticketId),
+            "ticket should not already be in IN_PROGRESS"
+        );
 
         kanban.dragTicketTo(ticketId, KanbanPage.OPEN, KanbanPage.IN_PROGRESS);
         PrimeSelenium.waitGui()
             .withTimeout(Duration.ofSeconds(15))
             .until(d -> kanban.containsTicketId(KanbanPage.IN_PROGRESS, ticketId));
 
-        assertFalse(kanban.containsTicketId(KanbanPage.OPEN, ticketId),
-            "ticket should leave the OPEN column after drop");
-        assertTrue(kanban.containsTicketId(KanbanPage.IN_PROGRESS, ticketId),
-            "ticket should move to IN_PROGRESS after drop");
+        assertFalse(
+            kanban.containsTicketId(KanbanPage.OPEN, ticketId),
+            "ticket should leave the OPEN column after drop"
+        );
+        assertTrue(
+            kanban.containsTicketId(KanbanPage.IN_PROGRESS, ticketId),
+            "ticket should move to IN_PROGRESS after drop"
+        );
 
         kanban.dragTicketTo(ticketId, KanbanPage.IN_PROGRESS, KanbanPage.OPEN);
         PrimeSelenium.waitGui()
             .withTimeout(Duration.ofSeconds(15))
             .until(d -> kanban.containsTicketId(KanbanPage.OPEN, ticketId));
 
-        assertTrue(kanban.containsTicketId(KanbanPage.OPEN, ticketId),
-            "ticket should return to OPEN after restore");
+        assertTrue(kanban.containsTicketId(KanbanPage.OPEN, ticketId), "ticket should return to OPEN after restore");
     }
 }

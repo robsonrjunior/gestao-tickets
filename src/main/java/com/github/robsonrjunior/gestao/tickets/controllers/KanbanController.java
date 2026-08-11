@@ -39,12 +39,13 @@ public class KanbanController implements Serializable {
         loadTickets();
     }
 
-    public void onDrop(DragDropEvent event) {
-        String submitted = FacesContext.getCurrentInstance().getExternalContext()
-            .getRequestParameterMap().get("kanbanForm:draggedTicketId");
-        Long ticketId = submitted != null && !submitted.isBlank()
-            ? Long.valueOf(submitted)
-            : parseTicketId(event.getDragId());
+    public void onDrop(DragDropEvent<Ticket> event) {
+        String submitted = FacesContext.getCurrentInstance()
+            .getExternalContext()
+            .getRequestParameterMap()
+            .get("kanbanForm:draggedTicketId");
+        Long ticketId =
+            submitted != null && !submitted.isBlank() ? Long.valueOf(submitted) : parseTicketId(event.getDragId());
 
         String targetStatusKey = event.getComponent().getId();
 
@@ -55,19 +56,30 @@ public class KanbanController implements Serializable {
 
         loadTickets();
 
-        FacesContext.getCurrentInstance().addMessage(null,
-            new FacesMessage(FacesMessage.SEVERITY_INFO, "Ticket atualizado",
-                "Ticket \"" + ticket.getTitle() + "\" movido para " + newStatus));
+        FacesContext.getCurrentInstance().addMessage(
+            null,
+            new FacesMessage(
+                FacesMessage.SEVERITY_INFO,
+                "Ticket atualizado",
+                "Ticket \"" + ticket.getTitle() + "\" movido para " + newStatus
+            )
+        );
     }
 
     private void loadTickets() {
-        List<Ticket> all = ticketService.findByDateRange(
-            startDate.atStartOfDay(),
-            endDate.plusDays(1).atStartOfDay()
-        );
-        openTickets = all.stream().filter(t -> t.getStatus() == TicketStatus.OPEN).toList();
-        inProgressTickets = all.stream().filter(t -> t.getStatus() == TicketStatus.IN_PROGRESS).toList();
-        closedTickets = all.stream().filter(t -> t.getStatus() == TicketStatus.CLOSED).toList();
+        List<Ticket> all = ticketService.findByDateRange(startDate.atStartOfDay(), endDate.plusDays(1).atStartOfDay());
+        openTickets = all
+            .stream()
+            .filter(t -> t.getStatus() == TicketStatus.OPEN)
+            .toList();
+        inProgressTickets = all
+            .stream()
+            .filter(t -> t.getStatus() == TicketStatus.IN_PROGRESS)
+            .toList();
+        closedTickets = all
+            .stream()
+            .filter(t -> t.getStatus() == TicketStatus.CLOSED)
+            .toList();
     }
 
     static Long parseTicketId(String dragId) {

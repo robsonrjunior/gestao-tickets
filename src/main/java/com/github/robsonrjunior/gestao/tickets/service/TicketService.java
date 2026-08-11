@@ -5,7 +5,6 @@ import com.github.robsonrjunior.gestao.tickets.exception.ResourceNotFoundExcepti
 import com.github.robsonrjunior.gestao.tickets.model.Ticket;
 import com.github.robsonrjunior.gestao.tickets.model.TicketPriority;
 import com.github.robsonrjunior.gestao.tickets.model.TicketStatus;
-import com.github.robsonrjunior.gestao.tickets.model.User;
 import com.github.robsonrjunior.gestao.tickets.repository.Page;
 import com.github.robsonrjunior.gestao.tickets.repository.TicketRepository;
 import com.github.robsonrjunior.gestao.tickets.repository.UserRepository;
@@ -49,9 +48,7 @@ public class TicketService {
     }
 
     public Ticket get(Long id) {
-        return repository
-            .findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Ticket not found: " + id));
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Ticket not found: " + id));
     }
 
     @Transactional
@@ -64,7 +61,7 @@ public class TicketService {
             ticket.setPriority(TicketPriority.MEDIUM);
         }
         if (ticket.getReporter() == null) {
-            String username = (principal != null && principal.getName() != null) ? principal.getName() : "admin";
+            String username = principal != null && principal.getName() != null ? principal.getName() : "admin";
             userRepository.findByUsername(username).ifPresent(ticket::setReporter);
             if (ticket.getReporter() == null) {
                 userRepository.findByUsername("admin").ifPresent(ticket::setReporter);

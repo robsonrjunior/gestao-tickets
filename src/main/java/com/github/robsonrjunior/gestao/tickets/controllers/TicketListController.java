@@ -4,7 +4,6 @@ import com.github.robsonrjunior.gestao.tickets.dto.TicketListItem;
 import com.github.robsonrjunior.gestao.tickets.service.TicketService;
 import com.github.robsonrjunior.gestao.tickets.views.TicketLazyDataModel;
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.security.RolesAllowed;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
