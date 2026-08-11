@@ -42,6 +42,7 @@
                 </div>
             </div>
 
+            <p:outputPanel id="kanbanColumns" layout="block">
             <div class="grid">
                 <div class="col-12 md:col-4">
                     <div class="surface-card p-3 border-round-lg">
@@ -50,11 +51,12 @@
                             <h3 class="m-0 text-lg font-semibold">Aberto</h3>
                             <p:badge value="#{kanbanController.openTickets.size()}" severity="info" />
                         </div>
-                        <p:outputPanel id="openDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
-                            <ui:repeat var="ticket" value="#{kanbanController.openTickets}">
-                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
-                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
-                                    <p:draggable scope="ticket" helper="clone" />
+                             <p:outputPanel id="openDropZone" layout="block" styleClass="flex flex-column" style="min-height: 400px">
+                                    <p:scrollPanel mode="native" styleClass="border-none flex flex-column gap-3" style="max-height: 60vh">
+                                    <ui:repeat var="ticket" value="#{kanbanController.openTickets}">
+                                        <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                            styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2" style="user-select: none; -webkit-user-select: none; -moz-user-select: none; flex-shrink: 0">
+                                            <p:draggable scope="ticket" helper="clone" />
                                     <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
                                         <span class="font-semibold text-sm">#{ticket.title}</span>
                                         <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
@@ -66,8 +68,11 @@
                                     </div>
                                 </p:outputPanel>
                             </ui:repeat>
+                                    </p:scrollPanel>
                             <p:droppable id="OPEN" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
-                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}"
+                                    update="kanbanForm:messages kanbanForm:kanbanColumns"
+                                    process="kanbanForm:draggedTicketId @this" />
                             </p:droppable>
                         </p:outputPanel>
                     </div>
@@ -80,11 +85,12 @@
                             <h3 class="m-0 text-lg font-semibold">Em Andamento</h3>
                             <p:badge value="#{kanbanController.inProgressTickets.size()}" severity="warning" />
                         </div>
-                        <p:outputPanel id="inProgressDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
-                            <ui:repeat var="ticket" value="#{kanbanController.inProgressTickets}">
-                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
-                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
-                                    <p:draggable scope="ticket" helper="clone" />
+                            <p:outputPanel id="inProgressDropZone" layout="block" styleClass="flex flex-column" style="min-height: 400px">
+                                    <p:scrollPanel mode="native" styleClass="border-none flex flex-column gap-3" style="max-height: 60vh">
+                                    <ui:repeat var="ticket" value="#{kanbanController.inProgressTickets}">
+                                        <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                            styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2" style="user-select: none; -webkit-user-select: none; -moz-user-select: none; flex-shrink: 0">
+                                            <p:draggable scope="ticket" helper="clone" />
                                     <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
                                         <span class="font-semibold text-sm">#{ticket.title}</span>
                                         <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
@@ -96,8 +102,11 @@
                                     </div>
                                 </p:outputPanel>
                             </ui:repeat>
+                                    </p:scrollPanel>
                             <p:droppable id="IN_PROGRESS" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
-                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}"
+                                    update="kanbanForm:messages kanbanForm:kanbanColumns"
+                                    process="kanbanForm:draggedTicketId @this" />
                             </p:droppable>
                         </p:outputPanel>
                     </div>
@@ -110,11 +119,12 @@
                             <h3 class="m-0 text-lg font-semibold">Concluido</h3>
                             <p:badge value="#{kanbanController.closedTickets.size()}" severity="success" />
                         </div>
-                        <p:outputPanel id="closedDropZone" layout="block" styleClass="flex flex-column gap-2" style="min-height: 400px">
-                            <ui:repeat var="ticket" value="#{kanbanController.closedTickets}">
-                                <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
-                                    styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2 transition-all transition-duration-200" style="user-select: none; -webkit-user-select: none; -moz-user-select: none;">
-                                    <p:draggable scope="ticket" helper="clone" />
+                            <p:outputPanel id="closedDropZone" layout="block" styleClass="flex flex-column" style="min-height: 400px">
+                                    <p:scrollPanel mode="native" styleClass="border-none flex flex-column gap-3" style="max-height: 60vh">
+                                    <ui:repeat var="ticket" value="#{kanbanController.closedTickets}">
+                                        <p:outputPanel id="ticketCard_#{ticket.id}" layout="block"
+                                            styleClass="surface-ground p-3 border-round cursor-pointer border-1 surface-border hover:shadow-2" style="user-select: none; -webkit-user-select: none; -moz-user-select: none; flex-shrink: 0">
+                                            <p:draggable scope="ticket" helper="clone" />
                                     <div class="flex align-items-center justify-content-between mb-2" data-ticket-id="#{ticket.id}">
                                         <span class="font-semibold text-sm">#{ticket.title}</span>
                                         <p:tag severity="#{enumLabelBean.prioritySeverity(ticket.priority)}"
@@ -126,13 +136,17 @@
                                     </div>
                                 </p:outputPanel>
                             </ui:repeat>
+                                    </p:scrollPanel>
                             <p:droppable id="CLOSED" scope="ticket" tolerance="pointer" onDrop="kanbanDrop">
-                                <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="kanbanForm" process="kanbanForm" />
+                                <p:ajax event="drop" listener="#{kanbanController.onDrop}"
+                                    update="kanbanForm:messages kanbanForm:kanbanColumns"
+                                    process="kanbanForm:draggedTicketId @this" />
                             </p:droppable>
                         </p:outputPanel>
                     </div>
                 </div>
             </div>
+            </p:outputPanel>
         </h:form>
     </ui:define>
 </ui:composition>
