@@ -6,6 +6,7 @@ import org.openqa.selenium.support.FindBy;
 import org.primefaces.selenium.AbstractPrimePage;
 import org.primefaces.selenium.PrimeSelenium;
 import org.primefaces.selenium.component.Button;
+import org.primefaces.selenium.component.CommandButton;
 import org.primefaces.selenium.component.DataTable;
 import org.primefaces.selenium.component.InputText;
 
@@ -17,8 +18,11 @@ public class UserListPage extends AbstractPrimePage {
     @FindBy(id = "userForm:newUserButton")
     private Button newUserButton;
 
-    @FindBy(id = "userForm:globalFilter")
+    @FindBy(id = "userForm:dt-users:globalFilter")
     private InputText globalFilter;
+
+    @FindBy(id = "userForm:dt-users:searchUsersButton")
+    private CommandButton searchUsersButton;
 
     @Override
     public String getLocation() {
@@ -35,18 +39,23 @@ public class UserListPage extends AbstractPrimePage {
 
     public void filterGlobal(String text) {
         PrimeSelenium.executeScript(
-            "var el = document.getElementById('userForm:globalFilter');" +
+            "var el = document.getElementById('userForm:dt-users:globalFilter');" +
             "el.value = arguments[0];" +
-            "el.dispatchEvent(new Event('input', {bubbles:true}));" +
-            "PF('dtUsers').filter();",
+            "el.dispatchEvent(new Event('input', {bubbles:true}));",
             text
         );
+        PrimeSelenium.guardAjax(searchUsersButton).click();
         PrimeSelenium.wait(1000);
     }
 
     public boolean hasRowWithText(String text) {
         PrimeSelenium.wait(500);
         return getWebDriver().getPageSource().contains(text);
+    }
+
+    public boolean hasNoRowWithText(String text) {
+        PrimeSelenium.wait(500);
+        return !getWebDriver().getPageSource().contains(text);
     }
 
     public void openFirstView() {

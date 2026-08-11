@@ -18,8 +18,11 @@ public class TicketListPage extends AbstractPrimePage {
     @FindBy(id = "ticketForm:newTicketButton")
     private Button newTicketButton;
 
-    @FindBy(id = "ticketForm:globalFilter")
+    @FindBy(id = "ticketForm:dt-tickets:globalFilter")
     private InputText globalFilter;
+
+    @FindBy(id = "ticketForm:dt-tickets:searchTicketsButton")
+    private CommandButton searchTicketsButton;
 
     @FindBy(id = "ticketForm:confirmDeleteTicketYes")
     private CommandButton confirmDeleteYes;
@@ -39,18 +42,23 @@ public class TicketListPage extends AbstractPrimePage {
 
     public void filterGlobal(String text) {
         PrimeSelenium.executeScript(
-            "var el = document.getElementById('ticketForm:globalFilter');" +
+            "var el = document.getElementById('ticketForm:dt-tickets:globalFilter');" +
             "el.value = arguments[0];" +
-            "el.dispatchEvent(new Event('input', {bubbles:true}));" +
-            "PF('dtTickets').filter();",
+            "el.dispatchEvent(new Event('input', {bubbles:true}));",
             text
         );
+        PrimeSelenium.guardAjax(searchTicketsButton).click();
         PrimeSelenium.wait(1000);
     }
 
     public boolean hasRowWithText(String text) {
         PrimeSelenium.wait(500);
         return getWebDriver().getPageSource().contains(text);
+    }
+
+    public boolean hasNoRowWithText(String text) {
+        PrimeSelenium.wait(500);
+        return !getWebDriver().getPageSource().contains(text);
     }
 
     public void openFirstView() {

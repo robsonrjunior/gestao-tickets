@@ -31,14 +31,6 @@
                         <span style="font-weight: bold">USUARIOS</span>
                     </p:toolbarGroup>
                     <p:toolbarGroup align="right" styleClass="border-none">
-                        <span class="ui-input-icon-left" style="margin-right: 0.5rem">
-                            <i class="pi pi-search" />
-                            <p:inputText
-                                id="globalFilter"
-                                styleClass="ui-datatable-globalfilter"
-                                onkeyup="PrimeFaces.debounce(() => PF('dtUsers').filter())"
-                                placeholder="Pesquisar" />
-                        </span>
                         <span class="user-actions">
                             <p:button
                                 id="newUserButton"
@@ -80,6 +72,24 @@
                 selectionRowMode="add"
                 paginatorPosition="bottom"
                 widgetVar="dtUsers">
+                <f:facet name="header">
+                    <div class="flex align-items-center gap-2">
+                        <span class="ui-input-icon-left">
+                            <i class="pi pi-search" />
+                            <p:inputText
+                                id="globalFilter"
+                                styleClass="ui-datatable-globalfilter"
+                                onkeyup="PrimeFaces.debounce(() => PF('dtUsers').filter())"
+                                placeholder="Pesquisar" />
+                        </span>
+                        <p:commandButton
+                            id="searchUsersButton"
+                            value="Buscar"
+                            icon="pi pi-search"
+                            type="button"
+                            onclick="PF('dtUsers').filter(); return false;" />
+                    </div>
+                </f:facet>
                 <p:ajax event="rowSelect" update=":userForm:delete-users-button" />
                 <p:ajax event="rowUnselect" update=":userForm:delete-users-button" />
                 <p:ajax event="rowSelectCheckbox" update=":userForm:delete-users-button" />

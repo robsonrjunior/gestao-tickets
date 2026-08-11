@@ -31,14 +31,6 @@
                         <span style="font-weight: bold">TICKETS</span>
                     </p:toolbarGroup>
                     <p:toolbarGroup align="right" styleClass="border-none">
-                        <span class="ui-input-icon-left" style="margin-right: 0.5rem">
-                            <i class="pi pi-search" />
-                            <p:inputText
-                                id="globalFilter"
-                                styleClass="ui-datatable-globalfilter"
-                                onkeyup="PrimeFaces.debounce(() => PF('dtTickets').filter())"
-                                placeholder="Pesquisar" />
-                        </span>
                         <span class="ticket-actions">
                             <p:button
                                 id="newTicketButton"
@@ -81,6 +73,24 @@
                         selectionRowMode="add"
                         paginatorPosition="bottom"
                         widgetVar="dtTickets">
+                        <f:facet name="header">
+                            <div class="flex align-items-center gap-2">
+                                <span class="ui-input-icon-left">
+                                    <i class="pi pi-search" />
+                                    <p:inputText
+                                        id="globalFilter"
+                                        styleClass="ui-datatable-globalfilter"
+                                        onkeyup="PrimeFaces.debounce(() => PF('dtTickets').filter())"
+                                        placeholder="Pesquisar" />
+                                </span>
+                                <p:commandButton
+                                    id="searchTicketsButton"
+                                    value="Buscar"
+                                    icon="pi pi-search"
+                                    type="button"
+                                    onclick="PF('dtTickets').filter(); return false;" />
+                            </div>
+                        </f:facet>
                         <p:ajax event="rowSelect" update=":ticketForm:delete-tickets-button" />
                         <p:ajax event="rowUnselect" update=":ticketForm:delete-tickets-button" />
                         <p:ajax event="rowSelectCheckbox" update=":ticketForm:delete-tickets-button" />

@@ -86,6 +86,26 @@ class TicketIT extends AbstractE2eIT {
     }
 
     @Test
+    @DisplayName("Admin searches tickets by title")
+    void adminSearchesTickets() {
+        long ts = System.currentTimeMillis();
+        String title = "e2e-ticket-search-" + ts;
+        String otherTitle = "e2e-ticket-other-" + ts;
+
+        TicketListPage list = goTo(TicketListPage.class);
+        list.openCreate();
+        TicketFormPage form = onPage(TicketFormPage.class);
+        form.fillTitle(title);
+        form.fillDescription("search me");
+        form.save();
+
+        TicketListPage after = goTo(TicketListPage.class);
+        after.filterGlobal(title);
+        assertTrue(after.hasRowWithText(title), "Ticket matching the search should appear");
+        assertTrue(after.hasNoRowWithText(otherTitle), "Ticket not matching the search should not appear");
+    }
+
+    @Test
     @DisplayName("Admin deletes a ticket")
     void adminDeletesTicket() {
         String title = "e2e-ticket-del-" + System.currentTimeMillis();

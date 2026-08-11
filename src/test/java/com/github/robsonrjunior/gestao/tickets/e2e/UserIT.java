@@ -69,4 +69,23 @@ class UserIT extends AbstractE2eIT {
         list.filterGlobal(username);
         assertTrue(list.hasRowWithText(updatedName), "Updated display name should appear in list");
     }
+
+    @Test
+    @DisplayName("Admin searches users by username")
+    void adminSearchesUsers() {
+        long ts = System.currentTimeMillis();
+        String username = "e2esearch" + ts;
+        String otherUsername = "e2eother" + ts;
+        String email = username + "@example.com";
+
+        goTo(UserListPage.class).openCreate();
+        UserFormPage form = onPage(UserFormPage.class);
+        form.fillCreate(username, email, "E2E Search", "pass12345", "Solicitante");
+        form.save();
+
+        UserListPage list = goTo(UserListPage.class);
+        list.filterGlobal(username);
+        assertTrue(list.hasRowWithText(username), "User matching the search should appear");
+        assertTrue(list.hasNoRowWithText(otherUsername), "User not matching the search should not appear");
+    }
 }
